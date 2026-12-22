@@ -1,0 +1,24 @@
+# Dependencies
+frontend/node_modules/
+backend/.venv/
+
+# Build output
+frontend/dist/
+
+# Local SQLite database & heavy joblib artifacts (runtime uses forest_weights.json)
+backend/data/*.db
+backend/models/*.joblib
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment & deployment caches
+.vercel/
+.env
+.env.local
+
+# Local course materials (do not upload)
+GREEN-9-konsep uas.pdf
+image.png

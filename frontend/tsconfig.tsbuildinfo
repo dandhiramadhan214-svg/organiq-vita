@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/format.ts","./src/main.tsx","./src/types.ts","./src/components/farmmap.tsx","./src/components/charts.tsx","./src/components/ui.tsx","./src/pages/catatan.tsx","./src/pages/efisiensi.tsx","./src/pages/kompos.tsx","./src/pages/lahan.tsx","./src/pages/laporan.tsx","./src/pages/login.tsx","./src/pages/ringkasan.tsx"],"version":"5.9.3"}

@@ -1,0 +1,106 @@
+{
+  "dataset_samples": 800,
+  "seed": 42,
+  "train_time_ms": 674.5,
+  "total_model_size_kb": 333.7,
+  "compression": "JSON compact (pure-Python runtime)",
+  "runtime_engine": "Pure-Python tree traversal (tanpa numpy/scipy saat inferensi)",
+  "cpu_watts": 15.0,
+  "grid_co2_kg_per_kwh": 0.72,
+  "models": [
+    {
+      "key": "soil_status",
+      "name": "Status kesehatan tanah",
+      "algorithm": "RandomForestClassifier (30 pohon, depth 6)",
+      "size_kb": 73.9,
+      "train_time_ms": 173.3,
+      "metric_label": "Akurasi 75.0% \u00b7 F1 59.9%",
+      "accuracy": 0.75,
+      "f1_macro": 0.5991
+    },
+    {
+      "key": "pest_risk",
+      "name": "Risiko hama & penyakit",
+      "algorithm": "RandomForestClassifier (30 pohon, depth 6)",
+      "size_kb": 71.0,
+      "train_time_ms": 163.0,
+      "metric_label": "Akurasi 75.0% \u00b7 F1 77.0%",
+      "accuracy": 0.75,
+      "f1_macro": 0.7695
+    },
+    {
+      "key": "yield",
+      "name": "Perkiraan hasil panen",
+      "algorithm": "RandomForestRegressor (30 pohon, depth 6)",
+      "size_kb": 66.7,
+      "train_time_ms": 146.3,
+      "metric_label": "R\u00b2 0.964 \u00b7 MAE 0.12 kg/m\u00b2",
+      "r2_score": 0.9641,
+      "mae": 0.118
+    },
+    {
+      "key": "anomaly",
+      "name": "Anomali / kesalahan sensor",
+      "algorithm": "IsolationForest (50 pohon, contamination 0,05)",
+      "size_kb": 122.0,
+      "train_time_ms": 176.8,
+      "metric_label": "Unsupervised + aturan lonjakan probe"
+    }
+  ],
+  "soil_importances": [
+    {
+      "feature": "ph",
+      "importance": 22.3
+    },
+    {
+      "feature": "n",
+      "importance": 18.1
+    },
+    {
+      "feature": "k",
+      "importance": 17.4
+    },
+    {
+      "feature": "soil_moisture",
+      "importance": 15.1
+    },
+    {
+      "feature": "p",
+      "importance": 13.6
+    },
+    {
+      "feature": "ec",
+      "importance": 7.8
+    },
+    {
+      "feature": "soil_temp",
+      "importance": 5.6
+    }
+  ],
+  "pest_importances": [
+    {
+      "feature": "air_humidity",
+      "importance": 38.3
+    },
+    {
+      "feature": "leaf_wetness_h",
+      "importance": 32.5
+    },
+    {
+      "feature": "rain_7d",
+      "importance": 13.2
+    },
+    {
+      "feature": "air_temp",
+      "importance": 8.2
+    },
+    {
+      "feature": "soil_moisture",
+      "importance": 4.4
+    },
+    {
+      "feature": "crop_id",
+      "importance": 3.4
+    }
+  ]
+}

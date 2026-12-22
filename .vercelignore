@@ -1,0 +1,13 @@
+# Local course materials (do not upload)
+GREEN-9-konsep uas.pdf
+image.png
+
+# Local data & caches
+frontend/node_modules/
+backend/.venv/
+backend/data/*.db
+backend/models/*.joblib
+__pycache__/
+*.pyc
+.env
+.env.local

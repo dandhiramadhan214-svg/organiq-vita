@@ -1,6 +1,6 @@
-# Panduan Desain — Tumbuh (Smart Organic Farming)
+# Panduan Desain — OrganiQ Vita (Smart Organic Farming)
 
-Dokumen ini mencatat referensi proyek open-source (GitHub), produk AgriTech, serta sistem desain **Botanical Editorial + AgriTech Bento** yang digunakan pada antarmuka **Tumbuh**.
+Dokumen ini mencatat referensi proyek open-source (GitHub), produk AgriTech, serta sistem desain **Botanical Editorial + AgriTech Bento** yang digunakan pada antarmuka **OrganiQ Vita**.
 
 ## Referensi GitHub & Produk
 
@@ -35,7 +35,7 @@ Dokumen ini mencatat referensi proyek open-source (GitHub), produk AgriTech, ser
   - `Plus Jakarta Sans` (400, 500, 600): teks UI, navigasi, tombol, tabel.
   - `IBM Plex Mono` (400, 500, `tabular-nums`): seluruh angka sensor, ukuran, dan metrik (`id-ID`).
 - **Sudut & elevasi:** `rounded-lg` (8px) untuk kontrol/sub-blok, `rounded-xl` (12px) untuk kartu Bento, border hairline `1px solid #E3DED3`, serta `shadow-card` tipis (`0 1px 2px rgba(28,27,24,0.04)`).
-- **Navigasi:** sidebar kiri `sand` (`w-60`) dengan logo botani **Tumbuh**, ikon Lucide, indikator jumlah tugas/anomali, dan kartu informasi lokasi kebun. Responsif menjadi topbar + drawer di layar kecil.
+- **Navigasi:** sidebar kiri `sand` (`w-60`) dengan logo botani **OrganiQ Vita**, ikon Lucide, indikator jumlah tugas/anomali, dan kartu informasi lokasi kebun. Responsif menjadi topbar + drawer di layar kecil.
 
 ## Prinsip Kualitas & Kejujuran Data
 

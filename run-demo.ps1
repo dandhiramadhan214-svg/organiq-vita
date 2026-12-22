@@ -1,4 +1,4 @@
-# Launch Tumbuh (Smart Organic Farming) Backend and Frontend in separate PowerShell windows
+# Launch OrganiQ Vita (Smart Organic Farming) Backend and Frontend in separate PowerShell windows
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 Write-Host "Memulai Backend FastAPI di http://127.0.0.1:8000 ..."

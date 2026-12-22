@@ -12,7 +12,7 @@ from .agronomy import check_compliance
 from .ml import OrganicMLEngine
 
 if os.environ.get("VERCEL"):
-    DATA_DIR = Path("/tmp/tumbuh_data")
+    DATA_DIR = Path("/tmp/organiq_vita_data")
 else:
     DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 

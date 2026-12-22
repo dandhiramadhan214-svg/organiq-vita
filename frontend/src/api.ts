@@ -14,7 +14,7 @@ import type {
   SensorReading,
 } from './types';
 
-const STORAGE_KEY = 'tumbuh_auth_v1';
+const STORAGE_KEY = 'organiq_vita_auth_v1';
 
 let unauthorizedHandler: (() => void) | null = null;
 

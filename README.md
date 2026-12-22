@@ -1,4 +1,4 @@
-# Tumbuh — Smart Organic Farming
+# OrganiQ Vita — Smart Organic Farming
 
 Prototipe aplikasi web **UAS Individu** untuk tema **Smart Organic Farming** dengan pendekatan **Green Computing & Sustainable AI**. Studi kasus mencakup satu kebun sayur organik (**Kebun Organik Cikole, Lembang, Kab. Bandung Barat, ±1.250 mdpl**) yang terdiri dari 8 blok bedeng (`A1`–`A4`, `B1`–`B4`) dan 3 tumpukan kompos (`K1`–`K3`).
 
@@ -8,7 +8,7 @@ Panduan tampilan dan referensi desain dicatat di [DESIGN.md](DESIGN.md).
 
 ## 1. Pemetaan Ketentuan UAS (Slide 14 PDF)
 
-| No | Ketentuan UAS | Penerapan pada Tumbuh |
+| No | Ketentuan UAS | Penerapan pada OrganiQ Vita |
 |---|---|---|
 | 1 | **Platform** | Aplikasi web responsif (React + Vite + TypeScript + Tailwind CSS + Recharts). |
 | 2 | **Konsep Utama** | **Green Computing & Sustainable AI**: 4 model kecil CPU-only, inferensi berbasis event, hasil disimpan & dipakai ulang, cache in-memory, kompresi HTTP GZip, SQLite embedded, font di-host lokal, dan code splitting per halaman. |
@@ -46,7 +46,7 @@ flowchart TD
 
 | Peran | Nama | Email | Kata sandi |
 |---|---|---|---|
-| Pengelola Kebun | Raka Pratama | `pengelola@cikole.id` | `tumbuh2026` |
+| Pengelola Kebun | Raka Pratama | `pengelola@cikole.id` | `organiq2026` |
 | Petugas Lapangan | Siti Aminah | `petugas@cikole.id` | `lapangan2026` |
 
 ## 5. Cara Menjalankan Lokal
@@ -83,8 +83,8 @@ Proyek ini sudah dilengkapi `vercel.json`, `api/index.py`, dan `requirements.txt
 4. Biarkan pengaturan default (otomatis terbaca dari `vercel.json`), lalu klik **Deploy**.
 5. Setelah selesai, Vercel memberikan URL online (`https://nama-proyek.vercel.app`).
 
-*(Opsional)* Anda dapat menambahkan Environment Variable `TUMBUH_AUTH_SECRET` di pengaturan Vercel untuk mengganti kunci token bawaan.
+*(Opsional)* Anda dapat menambahkan Environment Variable `ORGANIQ_AUTH_SECRET` di pengaturan Vercel untuk mengganti kunci token bawaan.
 
 ---
 
-> **Catatan:** Pada Vercel (serverless), basis data SQLite disimpan sementara di `/tmp/tumbuh_data/organic_farm.db` dan otomatis terisi ulang data awal yang rapi saat instance *cold start*. Data sensor, kompos, dan catatan budidaya bawaan merupakan **data simulasi** untuk keperluan demonstrasi akademik. Hasil model perlu diverifikasi di lapangan.
+> **Catatan:** Pada Vercel (serverless), basis data SQLite disimpan sementara di `/tmp/organiq_vita_data/organic_farm.db` dan otomatis terisi ulang data awal yang rapi saat instance *cold start*. Data sensor, kompos, dan catatan budidaya bawaan merupakan **data simulasi** untuk keperluan demonstrasi akademik. Hasil model perlu diverifikasi di lapangan.

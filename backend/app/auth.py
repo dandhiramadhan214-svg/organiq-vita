@@ -10,9 +10,13 @@ from typing import Any, Dict, Optional
 
 from fastapi import Header, HTTPException
 
-AUTH_SECRET = os.environ.get("TUMBUH_AUTH_SECRET", "tumbuh-cikole-sni6729-demo-secret").encode("utf-8")
+AUTH_SECRET = (
+    os.environ.get("ORGANIQ_AUTH_SECRET")
+    or os.environ.get("TUMBUH_AUTH_SECRET")
+    or "organiq-vita-cikole-sni6729-demo-secret"
+).encode("utf-8")
 TOKEN_TTL_SECONDS = 7 * 24 * 3600  # 7 hari
-_SALT = "tumbuh-v1:"
+_SALT = "organiq-vita-v1:"
 
 
 def _hash_password(password: str) -> str:
@@ -25,7 +29,7 @@ DEMO_USERS: Dict[str, Dict[str, str]] = {
         "email": "pengelola@cikole.id",
         "name": "Raka Pratama",
         "role": "Pengelola Kebun",
-        "password_hash": _hash_password("tumbuh2026"),
+        "password_hash": _hash_password("organiq2026"),
     },
     "petugas@cikole.id": {
         "email": "petugas@cikole.id",

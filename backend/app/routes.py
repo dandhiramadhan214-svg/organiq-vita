@@ -261,7 +261,7 @@ def _build_efficiency_data() -> Dict[str, Any]:
         },
         "comparison_illustrative": [
             {
-                "label": "Tumbuh (4 model pure-Python CPU)",
+                "label": "OrganiQ Vita (4 model pure-Python CPU)",
                 "device": "CPU 15 W",
                 "latency_ms": avg_latency,
                 "model_size": f"{ml_engine.metadata.get('total_model_size_kb', 0.0):.1f} KB",
@@ -297,7 +297,7 @@ def _build_efficiency_data() -> Dict[str, Any]:
 def health() -> Dict[str, Any]:
     return {
         "status": "ok",
-        "service": "Tumbuh — Smart Organic Farming API",
+        "service": "OrganiQ Vita — Smart Organic Farming API",
         "model_loaded": ml_engine.loaded,
         "total_model_size_kb": ml_engine.metadata.get("total_model_size_kb", 0.0),
         "runtime_engine": ml_engine.metadata.get("runtime_engine", "pure-python"),
@@ -771,7 +771,7 @@ def export_logs_csv(_user: Dict[str, str] = Depends(require_user)) -> StreamingR
     return StreamingResponse(
         iter([out.getvalue()]),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=jejak_audit_sni6729_tumbuh.csv"},
+        headers={"Content-Disposition": "attachment; filename=jejak_audit_sni6729_organiq_vita.csv"},
     )
 
 

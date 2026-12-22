@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Tumbuh — Smart Organic Farming API",
+    title="OrganiQ Vita — Smart Organic Farming API",
     description="Backend ringan (pure-Python tree inference) untuk pemantauan tanah, risiko OPT, kompos, dan jejak audit SNI 6729.",
     version="2.1.0",
     lifespan=lifespan,

@@ -43,7 +43,7 @@ function readHashTab(): TabId {
   return TABS.some((t) => t.id === h) ? h : 'ringkasan';
 }
 
-function TumbuhMark({ className = 'w-7 h-7' }: { className?: string }) {
+function OrganiQMark({ className = 'w-7 h-7' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#1D3525" />
@@ -158,9 +158,9 @@ export default function App() {
           onClick={() => navigate('ringkasan')}
           className="flex items-center gap-2.5 text-left"
         >
-          <TumbuhMark className="w-8 h-8 shrink-0" />
+          <OrganiQMark className="w-8 h-8 shrink-0" />
           <div>
-            <div className="font-serif text-lg font-semibold text-ink leading-none">Tumbuh</div>
+            <div className="font-serif text-lg font-semibold text-ink leading-none">OrganiQ Vita</div>
             <div className="text-[11px] text-muted mt-1 leading-none">Smart Organic Farming</div>
           </div>
         </button>
@@ -275,8 +275,8 @@ export default function App() {
             <Menu className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-2">
-            <TumbuhMark className="w-6 h-6" />
-            <span className="font-serif text-base font-semibold text-ink">Tumbuh</span>
+            <OrganiQMark className="w-6 h-6" />
+            <span className="font-serif text-base font-semibold text-ink">OrganiQ Vita</span>
           </div>
           <button
             onClick={handleLogout}

@@ -9,7 +9,7 @@ const DEMO_ACCOUNTS = [
     label: 'Pengelola Kebun',
     name: 'Raka Pratama',
     email: 'pengelola@cikole.id',
-    password: 'tumbuh2026',
+    password: 'organiq2026',
   },
   {
     label: 'Petugas Lapangan',
@@ -19,7 +19,7 @@ const DEMO_ACCOUNTS = [
   },
 ];
 
-function TumbuhMark({ className = 'w-9 h-9' }: { className?: string }) {
+function OrganiQMark({ className = 'w-9 h-9' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
       <rect width="32" height="32" rx="8" fill="#2A4734" />
@@ -37,7 +37,7 @@ function TumbuhMark({ className = 'w-9 h-9' }: { className?: string }) {
 
 export default function Login({ onSuccess }: { onSuccess: (session: AuthSession) => void }) {
   const [email, setEmail] = useState('pengelola@cikole.id');
-  const [password, setPassword] = useState('tumbuh2026');
+  const [password, setPassword] = useState('organiq2026');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,9 +75,9 @@ export default function Login({ onSuccess }: { onSuccess: (session: AuthSession)
 
           <div className="relative space-y-4">
             <div className="flex items-center gap-3">
-              <TumbuhMark className="w-10 h-10" />
+              <OrganiQMark className="w-10 h-10" />
               <div>
-                <div className="font-serif text-2xl font-medium leading-none">Tumbuh</div>
+                <div className="font-serif text-2xl font-medium leading-none">OrganiQ Vita</div>
                 <div className="text-[11px] text-pine-muted mt-1">Smart Organic Farming</div>
               </div>
             </div>

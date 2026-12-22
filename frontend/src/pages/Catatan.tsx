@@ -174,7 +174,7 @@ export default function Catatan() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => api.downloadFile('/api/logs/export-csv', 'jejak_audit_sni6729_tumbuh.csv')}>
+          <Button onClick={() => api.downloadFile('/api/logs/export-csv', 'jejak_audit_sni6729_organiq_vita.csv')}>
             <Download className="w-3.5 h-3.5" /> Ekspor CSV (audit)
           </Button>
           <Button variant="primary" onClick={openCreate}>

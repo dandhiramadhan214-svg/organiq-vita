@@ -13,6 +13,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { api } from '../api';
+import { Block3DPreview } from '../components/Block3DPreview';
 import { FarmMap } from '../components/FarmMap';
 import { ArcGauge, RangeBar, TrendChart } from '../components/charts';
 import { Badge, Button, Card, CropIcon, StatusDot, pestTone, soilTone } from '../components/ui';
@@ -528,6 +529,8 @@ export default function Ringkasan({
                 <span>{selectedBlock.anomaly_note}</span>
               </div>
             )}
+
+            <Block3DPreview block={selectedBlock} />
 
             <div className="flex items-center gap-4">
               <ArcGauge

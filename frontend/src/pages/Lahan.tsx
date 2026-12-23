@@ -12,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { api } from '../api';
+import { Block3DPreview } from '../components/Block3DPreview';
 import { ArcGauge, RangeBar, TrendChart } from '../components/charts';
 import {
   Badge,
@@ -586,6 +587,8 @@ export default function Lahan({
                 <span>{selected.anomaly_note}</span>
               </div>
             )}
+
+            <Block3DPreview block={selected} />
 
             <Section title="Hasil analisis model">
               <div className="bg-linen/70 border border-line rounded-lg p-3.5 space-y-2.5 text-sm">

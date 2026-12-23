@@ -340,7 +340,7 @@ export default function Catatan() {
             hint={
               <div className="space-y-2 mt-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] text-muted">Contoh cepat:</span>
+                  <span className="text-[11px] text-muted">Isi cepat:</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -354,7 +354,7 @@ export default function Catatan() {
                     }
                     className="px-2 py-0.5 rounded-md border border-brick/30 bg-brick-soft/60 text-brick text-[11px] font-medium hover:bg-brick-soft transition"
                   >
-                    Pupuk Urea (Kimia)
+                    Pupuk Urea
                   </button>
                   <button
                     type="button"
@@ -369,7 +369,7 @@ export default function Catatan() {
                     }
                     className="px-2 py-0.5 rounded-md border border-moss/30 bg-moss-soft/60 text-moss text-[11px] font-medium hover:bg-moss-soft transition"
                   >
-                    Kompos Matang K1 (Organik)
+                    Kompos K1
                   </button>
                   <button
                     type="button"
@@ -384,7 +384,7 @@ export default function Catatan() {
                     }
                     className="px-2 py-0.5 rounded-md border border-ochre/30 bg-ochre-soft/60 text-ochre text-[11px] font-medium hover:bg-ochre-soft transition"
                   >
-                    Pupuk Daun Merk X (Perlu Cek)
+                    Pupuk daun
                   </button>
                 </div>
                 {preview && (

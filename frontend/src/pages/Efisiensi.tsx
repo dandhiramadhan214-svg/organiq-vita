@@ -37,25 +37,14 @@ export default function Efisiensi() {
     <div className="space-y-7">
       <div>
         <h1 className="font-serif text-2xl sm:text-[28px] font-medium text-ink tracking-tight leading-tight">
-          Hemat Energi & Efisiensi AI
+          Efisiensi AI
         </h1>
         <p className="text-xs text-muted mt-1">
-          Pengukuran nyata ukuran model AI, kecepatan proses tanpa GPU, hemat kuota GZip, dan keputusan desain ramah lingkungan.
+          Empat model AI di sini berukuran total{' '}
+          <span className="font-mono text-ink font-medium">{fmtNum(data.total_model_size_kb, 1)} KB</span>{' '}
+          (lebih kecil dari satu foto HP) dan berjalan cepat di server biasa tanpa GPU.
         </p>
       </div>
-
-      {/* Plain-language summary callout */}
-      <Card className="p-5 bg-sand/55 border-pine/20 space-y-1.5">
-        <div className="text-xs font-semibold uppercase tracking-wider text-pine">
-          Penjelasan Singkat untuk Awam
-        </div>
-        <p className="text-sm text-ink leading-relaxed">
-          AI di OrganiQ Vita sengaja dirancang sangat ringan — ukuran 4 modelnya hanya{' '}
-          <strong className="font-mono">{fmtNum(data.total_model_size_kb, 1)} KB</strong> (lebih kecil dari 1 foto kamera HP)
-          dan bisa berjalan cepat di laptop/server biasa tanpa kartu grafis GPU mahal. Hasilnya: lebih hemat listrik,
-          lebih hemat kuota internet, dan lebih ramah lingkungan.
-        </p>
-      </Card>
 
       {/* Top 3 visual scorecards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

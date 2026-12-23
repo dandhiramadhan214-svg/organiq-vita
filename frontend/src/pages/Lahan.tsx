@@ -50,8 +50,8 @@ const EMPTY_BLOCK: BlockPayload = {
 
 const SCENARIO_PRESETS: { label: string; hint: string; data: ReadingPayload }[] = [
   {
-    label: 'Kondisi Subur (Ideal)',
-    hint: 'Lembap & nutrisi seimbang',
+    label: 'Subur',
+    hint: 'Lembap & nutrisi ideal',
     data: {
       soil_moisture: 62,
       soil_temp: 20,
@@ -67,8 +67,8 @@ const SCENARIO_PRESETS: { label: string; hint: string; data: ReadingPayload }[] 
     },
   },
   {
-    label: 'Tanah Kering (Perlu Siram)',
-    hint: 'Kelembapan rendah 32%',
+    label: 'Kering',
+    hint: 'Kelembapan 32%',
     data: {
       soil_moisture: 32,
       soil_temp: 24,
@@ -84,8 +84,8 @@ const SCENARIO_PRESETS: { label: string; hint: string; data: ReadingPayload }[] 
     },
   },
   {
-    label: 'Rawan Hama & Penyakit',
-    hint: 'Sangat lembap & daun basah lama',
+    label: 'Rawan hama',
+    hint: 'Lembap tinggi & basah',
     data: {
       soil_moisture: 78,
       soil_temp: 22,
@@ -764,26 +764,21 @@ export default function Lahan({
         title={selected ? `Input pembacaan sensor — ${selected.code}` : 'Input pembacaan'}
       >
         <form onSubmit={saveReading} className="space-y-4">
-          <div className="rounded-lg border border-line bg-linen/70 p-3 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Pilih contoh kondisi (1 klik)
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div className="rounded-lg border border-line bg-linen/70 p-2.5 space-y-2">
+            <div className="text-[11px] font-medium text-muted">Isi cepat:</div>
+            <div className="grid grid-cols-3 gap-2">
               {SCENARIO_PRESETS.map((preset) => (
                 <button
                   key={preset.label}
                   type="button"
                   onClick={() => setReadingForm({ ...preset.data })}
-                  className="text-left rounded-lg border border-line bg-surface hover:border-pine/55 hover:bg-moss-soft/30 px-2.5 py-2 transition"
+                  className="text-left rounded-lg border border-line bg-surface hover:border-pine/55 hover:bg-moss-soft/30 px-2.5 py-1.5 transition"
                 >
                   <div className="text-xs font-semibold text-ink leading-snug">{preset.label}</div>
-                  <div className="text-[10.5px] text-muted mt-0.5 leading-snug">{preset.hint}</div>
+                  <div className="text-[10.5px] text-muted leading-snug">{preset.hint}</div>
                 </button>
               ))}
             </div>
-            <p className="text-[11px] text-muted">
-              Pilih contoh di atas atau ubah angkanya sendiri, lalu klik Simpan untuk melihat hasil analisis AI.
-            </p>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <Field label="Kelembapan (%)">

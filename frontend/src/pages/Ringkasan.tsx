@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
   Bug,
-  Compass,
+  ChevronRight,
   Droplets,
   Flame,
   Radio,
@@ -12,7 +11,6 @@ import {
   Sprout,
   Thermometer,
   Wind,
-  X,
 } from 'lucide-react';
 import { api } from '../api';
 import { FarmMap } from '../components/FarmMap';
@@ -24,8 +22,6 @@ import type { Block, OverviewData, SensorReading, TaskItem } from '../types';
 type TabId = 'ringkasan' | 'lahan' | 'kompos' | 'catatan' | 'laporan' | 'efisiensi';
 type TaskFilter = 'Semua' | 'Tinggi' | 'Kompos';
 type ChartMetric = 'soil_moisture' | 'ph' | 'soil_temp';
-
-const QUICKSTART_KEY = 'organiq_vita_hide_quickstart_v1';
 
 const TASK_ICON: Record<TaskItem['kind'], React.ComponentType<{ className?: string }>> = {
   sensor: Radio,
@@ -39,7 +35,6 @@ export default function Ringkasan({
   onMutate,
   onNavigate,
   onOpenBlock,
-  onOpenGuide,
 }: {
   onMutate?: () => void;
   onNavigate?: (tab: TabId) => void;
@@ -55,22 +50,6 @@ export default function Ringkasan({
   const [simulating, setSimulating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [hideQuickstart, setHideQuickstart] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem(QUICKSTART_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
-
-  const dismissQuickstart = () => {
-    setHideQuickstart(true);
-    try {
-      window.localStorage.setItem(QUICKSTART_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
-  };
 
   const loadOverview = useCallback(async () => {
     setError(null);
@@ -231,82 +210,15 @@ export default function Ringkasan({
             Ringkasan Kebun
           </h1>
           <p className="text-xs text-muted mt-1">
-            Pemantauan harian {farm.name} · Pembacaan terakhir{' '}
+            {farm.name} · update{' '}
             <span className="font-mono tabular-nums text-ink">{fmtDateTime(summary.last_reading_at)}</span>
-            {data.cache_status === 'HIT' && (
-              <span className="ml-2 text-moss font-medium">· Data tersimpan (hemat server)</span>
-            )}
           </p>
         </div>
         <Button variant="primary" onClick={handleSimulate} disabled={simulating}>
           <RefreshCw className={`w-3.5 h-3.5 ${simulating ? 'animate-spin' : ''}`} />
-          {simulating ? 'Memperbarui data…' : 'Perbarui data sensor'}
+          {simulating ? 'Memperbarui…' : 'Perbarui data sensor'}
         </Button>
       </div>
-
-      {!hideQuickstart && (
-        <Card className="p-4 bg-sand/55 border-pine/20 space-y-3">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Compass className="w-4 h-4 text-pine shrink-0" />
-              <div>
-                <h2 className="text-sm font-semibold text-ink">Mulai dari sini — Panduan Singkat</h2>
-                <p className="text-xs text-muted">
-                  Baru pertama kali mencoba? Ikuti 4 langkah singkat di bawah ini.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 shrink-0">
-              {onOpenGuide && (
-                <button
-                  onClick={onOpenGuide}
-                  className="text-xs font-medium text-pine hover:underline whitespace-nowrap"
-                >
-                  Buka kamus istilah
-                </button>
-              )}
-              <button
-                onClick={dismissQuickstart}
-                className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink px-1.5 py-1 rounded-md hover:bg-surface/60 transition"
-                aria-label="Sembunyikan panduan singkat"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sembunyikan</span>
-              </button>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
-            <button
-              onClick={() => document.getElementById('denah-kebun')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
-            >
-              <span>1. Klik kotak di denah</span>
-              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
-            </button>
-            <button
-              onClick={() => onNavigate?.('lahan')}
-              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
-            >
-              <span>2. Coba ubah data tanah</span>
-              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
-            </button>
-            <button
-              onClick={() => onNavigate?.('catatan')}
-              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
-            >
-              <span>3. Tes cek pupuk organik</span>
-              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
-            </button>
-            <button
-              onClick={() => onNavigate?.('efisiensi')}
-              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
-            >
-              <span>4. Lihat AI hemat energi</span>
-              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
-            </button>
-          </div>
-        </Card>
-      )}
 
       {notice && (
         <div className="text-xs text-moss bg-moss-soft border border-moss/25 rounded-lg px-3.5 py-2.5">
@@ -387,7 +299,7 @@ export default function Ringkasan({
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Card className="p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted">Blok perlu tindakan</span>
+              <span className="text-xs font-medium text-muted">Perlu perhatian</span>
               <span className="w-8 h-8 rounded-lg bg-ochre-soft flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4 text-ochre" />
               </span>
@@ -396,7 +308,7 @@ export default function Ringkasan({
               <span className="font-serif text-3xl font-medium text-ink tabular-nums">
                 {summary.need_action_count}
               </span>
-              <span className="text-xs text-muted">dari {summary.total_blocks} blok</span>
+              <span className="text-xs text-muted">dari {summary.total_blocks} bedeng</span>
             </div>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {microclimate.actionCodes.slice(0, 5).map((code) => (
@@ -413,7 +325,7 @@ export default function Ringkasan({
 
           <Card className="p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted">Risiko hama & penyakit</span>
+              <span className="text-xs font-medium text-muted">Peringatan hama</span>
               <span className="w-8 h-8 rounded-lg bg-brick-soft flex items-center justify-center">
                 <Bug className="w-4 h-4 text-brick" />
               </span>
@@ -450,7 +362,7 @@ export default function Ringkasan({
                   </span>
                 </div>
                 <div className="text-[11px] text-muted mt-0.5">
-                  Prioritas aplikasi ke blok dengan N rendah
+                  Sudah matang, siap ditebar ke bedeng
                 </div>
               </div>
               <a
@@ -470,7 +382,7 @@ export default function Ringkasan({
                   <span className="font-mono text-sm font-normal text-muted">kg</span>
                 </div>
                 <div className="text-[11px] text-muted mt-0.5">
-                  Model Random Forest · perlu verifikasi lapangan
+                  Estimasi otomatis, cek ulang di kebun
                 </div>
               </div>
               <a
@@ -485,13 +397,13 @@ export default function Ringkasan({
       </div>
 
       {/* MIDDLE ROW: Map (8) + Task List (4) */}
-      <div id="denah-kebun" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch scroll-mt-6">
+      <div id="denah-kebun" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start scroll-mt-6">
         <Card className="lg:col-span-8 p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="font-serif text-lg font-medium text-ink">Denah Kebun Organik</h2>
               <p className="text-xs text-muted">
-                Klik salah satu kotak tanaman (A1–B4) untuk melihat kondisi tanah, nutrisi, dan saran perawatannya.
+                Klik bedeng A1–B4 untuk melihat kondisi tanah, air, dan saran perawatan.
               </p>
             </div>
             {selectedBlock && (
@@ -512,7 +424,7 @@ export default function Ringkasan({
           <div className="flex items-start justify-between gap-2 pb-3 border-b border-line">
             <div>
               <h2 className="font-serif text-lg font-medium text-ink">Perlu dikerjakan</h2>
-              <p className="text-xs text-muted">{tasks.length} tugas dari sensor, model & kompos</p>
+              <p className="text-xs text-muted">{tasks.length} hal yang perlu dicek hari ini</p>
             </div>
           </div>
 
@@ -533,9 +445,9 @@ export default function Ringkasan({
             ))}
           </div>
 
-          <div className="space-y-2 overflow-y-auto max-h-[370px] pr-1 flex-1">
+          <div className="space-y-2 overflow-y-auto max-h-[380px] pr-1">
             {filteredTasks.length === 0 ? (
-              <p className="text-xs text-muted py-6 text-center">Tidak ada tugas pada filter ini.</p>
+              <p className="text-xs text-muted py-6 text-center">Tidak ada yang perlu dicek di kategori ini.</p>
             ) : (
               filteredTasks.map((t, idx) => {
                 const Icon = TASK_ICON[t.kind] ?? Sprout;
@@ -550,9 +462,9 @@ export default function Ringkasan({
                     key={`${t.target}-${t.title}-${idx}`}
                     onClick={() => {
                       if (t.block_code) setSelectedCode(t.block_code);
-                      else window.location.hash = 'kompos';
+                      else onNavigate?.('kompos');
                     }}
-                    className={`w-full text-left rounded-lg border border-line border-l-[3px] ${borderColor} bg-linen/50 hover:bg-linen px-3 py-2.5 transition`}
+                    className={`w-full text-left rounded-lg border border-line border-l-[3px] ${borderColor} bg-linen/50 hover:bg-linen px-3 py-2.5 transition group`}
                   >
                     <div className="flex items-start gap-2.5">
                       <Icon className="w-3.5 h-3.5 text-muted shrink-0 mt-0.5" />
@@ -563,10 +475,24 @@ export default function Ringkasan({
                         </div>
                         <p className="text-[11px] text-muted mt-0.5 leading-relaxed">{t.reason}</p>
                       </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-muted/60 group-hover:text-ink shrink-0 mt-0.5 transition" />
                     </div>
                   </button>
                 );
               })
+            )}
+          </div>
+
+          <div className="mt-3 pt-2.5 border-t border-line flex items-center justify-between text-[11px] text-muted">
+            {taskFilter === 'Kompos' ? (
+              <button
+                onClick={() => onNavigate?.('kompos')}
+                className="font-medium text-soil hover:underline"
+              >
+                Buka halaman Kompos →
+              </button>
+            ) : (
+              <span>Klik item untuk cek lokasinya di denah</span>
             )}
           </div>
         </Card>
@@ -623,20 +549,17 @@ export default function Ringkasan({
             </div>
 
             <div className="pt-3 border-t border-line space-y-2.5 text-xs text-muted">
-              <div className="space-y-1">
-                <div className="flex flex-wrap justify-between gap-2">
-                  <span>
-                    Perkiraan panen:{' '}
-                    <strong className="font-mono text-ink">
-                      {fmtNum(selectedBlock.predicted_yield_kg, 0)} kg
-                    </strong>{' '}
-                    ({selectedBlock.harvest_in_days} hr lagi)
-                  </span>
-                  <span className="font-mono">
-                    Keyakinan AI: Tanah {fmtNum(selectedBlock.soil_conf, 0)}% · Hama {fmtNum(selectedBlock.pest_conf, 0)}%
-                  </span>
-                </div>
-                <p>Hasil model perlu diverifikasi di lapangan.</p>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span>
+                  Perkiraan panen:{' '}
+                  <strong className="font-mono text-ink">
+                    {fmtNum(selectedBlock.predicted_yield_kg, 0)} kg
+                  </strong>{' '}
+                  ({selectedBlock.harvest_in_days} hr lagi)
+                </span>
+                <span className="font-mono">
+                  Tingkat keyakinan: {fmtNum(selectedBlock.soil_conf, 0)}%
+                </span>
               </div>
               {onOpenBlock && (
                 <Button
@@ -645,7 +568,7 @@ export default function Ringkasan({
                   onClick={() => onOpenBlock(selectedBlock.id)}
                   className="w-full"
                 >
-                  Lihat saran perawatan & ubah data →
+                  Buka detail & saran perawatan →
                 </Button>
               )}
             </div>

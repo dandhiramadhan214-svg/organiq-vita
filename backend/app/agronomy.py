@@ -17,8 +17,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": True,
         "susc_fungal": 0.5,
         "susc_insect": 0.3,
-        "fungal_threat": "Embun bulu (downy mildew)",
-        "insect_threat": "Kutu daun Aphis spp.",
+        "fungal_threat": "Jamur embun bulu",
+        "insect_threat": "Kutu daun",
         "fungal_type": "fungal",
         "insect_type": "sucking",
     },
@@ -28,8 +28,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": True,
         "susc_fungal": 0.2,
         "susc_insect": 0.8,
-        "fungal_threat": "Bercak daun / busuk lunak",
-        "insect_threat": "Ulat tritip Plutella xylostella",
+        "fungal_threat": "Bercak & busuk daun",
+        "insect_threat": "Ulat daun",
         "fungal_type": "antraknosa",
         "insect_type": "caterpillar",
     },
@@ -39,8 +39,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": True,
         "susc_fungal": 0.3,
         "susc_insect": 0.3,
-        "fungal_threat": "Bercak daun Cercospora",
-        "insect_threat": "Ulat grayak Spodoptera litura",
+        "fungal_threat": "Bercak daun",
+        "insect_threat": "Ulat grayak",
         "fungal_type": "fungal",
         "insect_type": "caterpillar",
     },
@@ -50,8 +50,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": True,
         "susc_fungal": 0.1,
         "susc_insect": 0.4,
-        "fungal_threat": "Karat putih Albugo",
-        "insect_threat": "Ulat grayak Spodoptera litura",
+        "fungal_threat": "Karat putih daun",
+        "insect_threat": "Ulat grayak",
         "fungal_type": "fungal",
         "insect_type": "caterpillar",
     },
@@ -61,8 +61,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": False,
         "susc_fungal": 0.8,
         "susc_insect": 0.3,
-        "fungal_threat": "Busuk daun Phytophthora infestans",
-        "insect_threat": "Kutu kebul Bemisia tabaci",
+        "fungal_threat": "Busuk daun (jamur)",
+        "insect_threat": "Kutu kebul",
         "fungal_type": "fungal",
         "insect_type": "sucking",
     },
@@ -72,8 +72,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": False,
         "susc_fungal": 0.6,
         "susc_insect": 0.6,
-        "fungal_threat": "Antraknosa Colletotrichum spp.",
-        "insect_threat": "Thrips & kutu daun",
+        "fungal_threat": "Patek / busuk buah",
+        "insect_threat": "Kutu daun & thrips",
         "fungal_type": "antraknosa",
         "insect_type": "sucking",
     },
@@ -83,8 +83,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": False,
         "susc_fungal": 0.3,
         "susc_insect": 0.2,
-        "fungal_threat": "Bercak daun Alternaria",
-        "insect_threat": "Kutu daun Aphis spp.",
+        "fungal_threat": "Bercak daun",
+        "insect_threat": "Kutu daun",
         "fungal_type": "fungal",
         "insect_type": "sucking",
     },
@@ -94,8 +94,8 @@ CROPS: Dict[str, Dict[str, Any]] = {
         "leafy": False,
         "susc_fungal": 0.3,
         "susc_insect": 0.8,
-        "fungal_threat": "Bercak daun Alternaria",
-        "insect_threat": "Ulat tritip Plutella xylostella",
+        "fungal_threat": "Bercak daun",
+        "insect_threat": "Ulat daun",
         "fungal_type": "fungal",
         "insect_type": "caterpillar",
     },
@@ -184,26 +184,26 @@ def check_compliance(activity_type: str, input_name: str) -> Dict[str, str]:
         term = match.group(1) if match else name
         return {
             "status": "Tidak sesuai",
-            "reason": f"Mengandung bahan terlarang SNI 6729 ({term}) — pupuk/pestisida sintetis dilarang",
+            "reason": f"Mengandung {term} — bahan kimia sintetis tidak boleh dipakai di kebun organik (SNI 6729).",
         }
     if activity_type in ("Penyiraman", "Panen", "Olah Tanah") and not name:
         return {
             "status": "Sesuai",
-            "reason": "Kegiatan lapangan tanpa bahan kimia tambahan",
+            "reason": "Kegiatan perawatan biasa tanpa bahan kimia.",
         }
     if activity_type == "Panen" and name:
         return {
             "status": "Sesuai",
-            "reason": "Pencatatan hasil panen kebun",
+            "reason": "Catatan hasil panen.",
         }
     if ALLOWED_PATTERN.search(name):
         return {
             "status": "Sesuai",
-            "reason": "Sesuai SNI 6729 — bahan alami diizinkan",
+            "reason": "Bahan alami, aman untuk kebun organik.",
         }
     return {
         "status": "Perlu cek",
-        "reason": "Bahan tidak dikenali — pastikan bersertifikat organik",
+        "reason": "Bahan belum dikenali — cek label kemasan apakah bersertifikat organik.",
     }
 
 
@@ -248,41 +248,41 @@ def fertilizer_recs(block: Dict[str, Any], ready_compost_code: Optional[str]) ->
         deficit = max(0.0, 60.0 - n)
         dose_kg_m2 = min(2.0, 0.5 + 0.02 * deficit)
         total_kg = round(dose_kg_m2 * area)
-        source_note = f" Gunakan kompos {ready_compost_code} (siap pakai)." if ready_compost_code else ""
+        source_note = f" Bisa ambil dari tumpukan {ready_compost_code} yang sudah matang." if ready_compost_code else ""
         recs.append({
             "priority": "Tinggi" if n < 30 else "Sedang",
-            "title": f"Tambahkan kompos matang ±{total_kg} kg",
+            "title": f"Tabur kompos matang ±{total_kg} kg",
             "detail": (
-                f"Nitrogen {n:.0f} mg/kg (target ≥60). Dosis {dose_kg_m2:.2f} kg/m² untuk luas {area:.0f} m².{source_note}"
+                f"Kadar nitrogen masih rendah ({n:.0f} mg/kg, idealnya minimal 60) untuk bedeng seluas {area:.0f} m².{source_note}"
             ),
         })
         if leafy:
             recs.append({
                 "priority": "Sedang",
-                "title": "Susulan POC untuk dorongan daun",
-                "detail": "Tanaman daun membutuhkan N cepat tersedia; aplikasikan POC encer ke zona perakaran pagi hari.",
+                "title": "Tambahkan pupuk organik cair (POC)",
+                "detail": "Siramkan POC encer ke tanah sekitar akar pada pagi hari agar daun tumbuh lebih segar.",
             })
 
     if ph < 5.8:
         dolomit_kg = round(0.15 * area)
         recs.append({
             "priority": "Tinggi" if ph < 5.5 else "Sedang",
-            "title": f"Kapur dolomit ±{dolomit_kg} kg",
-            "detail": f"pH tanah {ph:.1f} terlalu masam (target 6,0–7,0). Dosis 0,15 kg/m², campur merata sebelum siram.",
+            "title": f"Tabur kapur dolomit ±{dolomit_kg} kg",
+            "detail": f"Tanah agak terlalu asam (pH {ph:.1f}, idealnya 6,0–7,0). Campur merata lalu siram.",
         })
 
     if k < 120:
         recs.append({
             "priority": "Sedang" if k >= 80 else "Tinggi",
             "title": "Tambahkan abu kayu atau kascing",
-            "detail": f"Kalium {k:.0f} mg/kg (target ≥120). Gunakan abu kayu bersih tipis atau kascing untuk memperkuat batang.",
+            "detail": f"Kadar kalium agak rendah ({k:.0f} mg/kg) — taburkan tipis untuk membantu menguatkan batang.",
         })
 
     if p < 30:
         recs.append({
             "priority": "Sedang" if p >= 15 else "Tinggi",
-            "title": "Tambahkan pupuk kandang ayam / guano",
-            "detail": f"Fosfor {p:.0f} mg/kg (target ≥30). Gunakan bahan yang sudah matang agar tidak membawa patogen.",
+            "title": "Tambahkan pupuk kandang ayam matang",
+            "detail": f"Kadar fosfor rendah ({p:.0f} mg/kg). Pastikan pupuk sudah matang agar tidak membawa bibit penyakit.",
         })
 
     return recs
@@ -298,13 +298,13 @@ def irrigation_rec(block: Dict[str, Any]) -> Optional[Dict[str, str]]:
         return {
             "priority": "Tinggi" if moisture < 35 else "Sedang",
             "title": f"Siram ±{liters} liter pagi hari",
-            "detail": f"Kelembapan tanah {moisture:.0f}% (target 50–75%). Hitungan: {area:.0f} m² × (60 − {moisture:.0f}) × 0,3 L.",
+            "detail": f"Tanah mulai kering ({moisture:.0f}%, idealnya 50–75%). Siram merata di bedeng seluas {area:.0f} m².",
         }
     if moisture > 80:
         return {
             "priority": "Sedang",
-            "title": "Tunda penyiraman dan cek drainase",
-            "detail": f"Kelembapan {moisture:.0f}% melebihi batas ideal 75%. Kondisi terlalu basah berisiko memicu busuk akar.",
+            "title": "Kurangi siram dan cek saluran air",
+            "detail": f"Tanah terlalu basah ({moisture:.0f}%), kurangi penyiraman agar akar tidak busuk.",
         }
     return None
 
@@ -316,26 +316,26 @@ def pest_recs(rec_kind: str, pest_risk: str, threat_name: str) -> List[Dict[str,
     if rec_kind == "antraknosa":
         return [{
             "priority": priority,
-            "title": f"Kendalikan {threat_name}",
-            "detail": "Buang bagian tanaman yang bergejala lalu aplikasikan Bacillus subtilis sesuai dosis label organik.",
+            "title": f"Atasi {threat_name}",
+            "detail": "Buang daun atau buah yang sudah kena, lalu semprot agen hayati Bacillus subtilis sesuai aturan pakai.",
         }]
     if rec_kind == "caterpillar":
         return [{
             "priority": priority,
-            "title": f"Kendalikan {threat_name}",
-            "detail": "Semprot Bacillus thuringiensis (Bt) sore hari, ekstrak daun mimba 2–3%, dan pasang perangkap feromon.",
+            "title": f"Atasi {threat_name}",
+            "detail": "Semprot bahan alami (ekstrak daun mimba atau Bacillus thuringiensis) sore hari dan pasang perangkap.",
         }]
     if rec_kind == "sucking":
         return [{
             "priority": priority,
-            "title": f"Kendalikan {threat_name}",
-            "detail": "Gunakan ekstrak bawang putih + serai atau Beauveria bassiana, dan tanam refugia (kenikir, bunga matahari) di tepi bedeng.",
+            "title": f"Atasi {threat_name}",
+            "detail": "Semprot larutan bawang putih dan serai di balik daun; tanam bunga kenikir di pinggir bedeng.",
         }]
     # fungal default
     return [{
         "priority": priority,
-        "title": f"Kendalikan {threat_name}",
-        "detail": "Aplikasikan Trichoderma harzianum di perakaran, pangkas daun bawah untuk sirkulasi udara, dan hindari menyiram sore hari.",
+        "title": f"Atasi {threat_name}",
+        "detail": "Pangkas daun bawah supaya udara lancar, siram di pagi hari saja, dan beri jamur baik Trichoderma di akar.",
     }]
 
 
@@ -360,47 +360,47 @@ def compost_tasks(pile: Dict[str, Any], stage: str, ref: Optional[date] = None) 
     if temp > 70:
         tasks.append({
             "priority": "Tinggi",
-            "title": "Balik tumpukan dan tambah air",
-            "reason": f"Suhu inti {temp:.0f} °C terlalu panas (batas aman 70 °C).",
+            "title": "Balik kompos dan siram air",
+            "reason": f"Suhu terlalu panas ({temp:.0f} °C), perlu didinginkan agar mikroba tetap hidup.",
         })
     elif stage == "Termofilik" and since_turn > 7:
         tasks.append({
             "priority": "Sedang",
-            "title": "Balik tumpukan",
-            "reason": f"Fase termofilik; terakhir dibalik {since_turn} hari lalu.",
+            "title": "Balik tumpukan kompos",
+            "reason": f"Kompos sedang panas ({temp:.0f} °C) dan sudah {since_turn} hari belum dibalik.",
         })
 
     if moisture < 40:
         tasks.append({
             "priority": "Sedang",
-            "title": "Tambah air ke ±50–60%",
-            "reason": f"Kelembapan {moisture:.0f}% terlalu kering untuk dekomposisi aktif.",
+            "title": "Siram kompos secukupnya",
+            "reason": f"Tumpukan agak kering ({moisture:.0f}%), basahi sampai lembap (±50–60%).",
         })
     elif moisture > 65:
         tasks.append({
             "priority": "Sedang",
-            "title": "Tambah bahan coklat kering",
-            "reason": f"Kelembapan {moisture:.0f}% terlalu basah (berisiko bau anaerob).",
+            "title": "Campur daun atau jerami kering",
+            "reason": f"Tumpukan terlalu basah ({moisture:.0f}%), berisiko menimbulkan bau.",
         })
 
     if cn > 30:
         tasks.append({
             "priority": "Sedang",
-            "title": "Tambah bahan hijau / kotoran ayam",
-            "reason": f"Rasio C:N {cn:.0f} terlalu tinggi (target 20–30).",
+            "title": "Tambah sisa sayur atau pupuk kandang",
+            "reason": "Bahan kering terlalu banyak, perlu tambahan bahan hijau agar cepat lapuk.",
         })
     elif cn < 20 and age < 14:
         tasks.append({
             "priority": "Sedang",
-            "title": "Tambah bahan coklat",
-            "reason": f"Rasio C:N {cn:.0f} rendah pada awal pengomposan.",
+            "title": "Tambah daun kering atau sekam",
+            "reason": "Bahan hijau/basah terlalu banyak di awal proses.",
         })
 
     if stage == "Siap pakai":
         tasks.append({
             "priority": "Rendah",
-            "title": "Siap diaplikasikan — prioritaskan blok dengan N rendah",
-            "reason": f"Umur {age} hari, suhu {temp:.0f} °C, C:N {cn:.0f}.",
+            "title": "Kompos matang, siap dipakai",
+            "reason": f"Umur {age} hari, suhu sudah dingin ({temp:.0f} °C), cocok untuk bedeng yang kurang subur.",
         })
 
     return tasks
@@ -417,7 +417,7 @@ def build_tasks(blocks: List[Dict[str, Any]], piles: List[Dict[str, Any]]) -> Li
                 "priority": "Tinggi",
                 "target": target,
                 "block_code": b["code"],
-                "title": "Periksa probe sensor tanah",
+                "title": "Cek alat sensor tanah",
                 "reason": str(b.get("anomaly_note") or "Pembacaan sensor tidak wajar."),
                 "kind": "sensor",
             })
@@ -426,8 +426,8 @@ def build_tasks(blocks: List[Dict[str, Any]], piles: List[Dict[str, Any]]) -> Li
                 "priority": "Sedang",
                 "target": target,
                 "block_code": b["code"],
-                "title": "Verifikasi pola sensor di lapangan",
-                "reason": str(b.get("anomaly_note") or "Pola pembacaan tidak biasa."),
+                "title": "Cek kondisi bedeng di lapangan",
+                "reason": str(b.get("anomaly_note") or "Data sensor terlihat tidak biasa."),
                 "kind": "sensor",
             })
 
@@ -445,8 +445,8 @@ def build_tasks(blocks: List[Dict[str, Any]], piles: List[Dict[str, Any]]) -> Li
                 "priority": "Tinggi",
                 "target": target,
                 "block_code": b["code"],
-                "title": "Perbaiki nutrisi dan pH tanah",
-                "reason": f"Status tanah Kritis ({', '.join(parts) or 'nutrisi rendah'}).",
+                "title": "Tambah kompos & perbaiki tanah",
+                "reason": f"Tanah kurang subur ({', '.join(parts) or 'nutrisi rendah'}).",
                 "kind": "soil",
             })
 
@@ -455,8 +455,8 @@ def build_tasks(blocks: List[Dict[str, Any]], piles: List[Dict[str, Any]]) -> Li
                 "priority": "Tinggi",
                 "target": target,
                 "block_code": b["code"],
-                "title": f"Inspeksi risiko {b.get('pest_threat')}",
-                "reason": f"Risiko OPT Tinggi (kelembapan udara {b['air_humidity']:.0f}%, basah daun {b['leaf_wetness_h']:.0f} jam).",
+                "title": f"Cek gejala {b.get('pest_threat')}",
+                "reason": f"Udara sangat lembap ({b['air_humidity']:.0f}%) dan daun basah {b['leaf_wetness_h']:.0f} jam.",
                 "kind": "pest",
             })
 
@@ -467,7 +467,7 @@ def build_tasks(blocks: List[Dict[str, Any]], piles: List[Dict[str, Any]]) -> Li
                 "target": target,
                 "block_code": b["code"],
                 "title": irr["title"],
-                "reason": f"Kelembapan tanah {b['soil_moisture']:.0f}%.",
+                "reason": f"Tanah mulai kering (kelembapan {b['soil_moisture']:.0f}%).",
                 "kind": "irrigation",
             })
 

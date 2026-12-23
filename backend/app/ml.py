@@ -490,11 +490,11 @@ class OrganicMLEngine:
         if faults:
             is_anomaly = True
             anomaly_kind = "sensor"
-            anomaly_note = f"Kemungkinan sensor bermasalah: {'; '.join(faults)}; periksa probe di lapangan."
+            anomaly_note = f"Angka sensor terlihat tidak wajar ({', '.join(faults)}). Cek alat di bedeng."
         elif iso_pred == -1:
             is_anomaly = True
             anomaly_kind = "kondisi"
-            anomaly_note = "Pola pembacaan tidak biasa; verifikasi di lapangan."
+            anomaly_note = "Pola data terlihat tidak biasa, sebaiknya dicek langsung di bedeng."
         else:
             is_anomaly = False
             anomaly_kind = ""

@@ -4,6 +4,7 @@ import {
   Cpu,
   FileText,
   Flame,
+  Globe,
   HelpCircle,
   LayoutGrid,
   LogOut,
@@ -18,7 +19,7 @@ import { GuideModal } from './components/GuideModal';
 import Login from './pages/Login';
 import type { AuthSession, AuthUser } from './types';
 
-type TabId = 'ringkasan' | 'lahan' | 'kompos' | 'catatan' | 'laporan' | 'efisiensi';
+type TabId = 'ringkasan' | 'lahan' | 'gis' | 'kompos' | 'catatan' | 'laporan' | 'efisiensi';
 
 const TABS: {
   id: TabId;
@@ -27,6 +28,7 @@ const TABS: {
 }[] = [
   { id: 'ringkasan', label: 'Ringkasan', icon: LayoutGrid },
   { id: 'lahan', label: 'Lahan', icon: Sprout },
+  { id: 'gis', label: 'Peta GIS & AI', icon: Globe },
   { id: 'kompos', label: 'Kompos', icon: Flame },
   { id: 'catatan', label: 'Catatan', icon: ClipboardCheck },
   { id: 'laporan', label: 'Laporan', icon: FileText },
@@ -35,6 +37,7 @@ const TABS: {
 
 const Ringkasan = lazy(() => import('./pages/Ringkasan'));
 const Lahan = lazy(() => import('./pages/Lahan'));
+const GisAi = lazy(() => import('./pages/GisAi'));
 const Kompos = lazy(() => import('./pages/Kompos'));
 const Catatan = lazy(() => import('./pages/Catatan'));
 const Laporan = lazy(() => import('./pages/Laporan'));
@@ -334,6 +337,7 @@ export default function App() {
                 onClearInitialBlock={() => setFocusBlockId(null)}
               />
             )}
+            {tab === 'gis' && <GisAi />}
             {tab === 'kompos' && <Kompos onMutate={refreshBadges} />}
             {tab === 'catatan' && <Catatan />}
             {tab === 'laporan' && <Laporan />}

@@ -2,11 +2,12 @@ import React from 'react';
 import { ArrowRight, BookOpen } from 'lucide-react';
 import { Button, Modal } from './ui';
 
-type TabId = 'ringkasan' | 'lahan' | 'kompos' | 'catatan' | 'laporan' | 'efisiensi';
+type TabId = 'ringkasan' | 'lahan' | 'gis' | 'kompos' | 'catatan' | 'laporan' | 'efisiensi';
 
 const SHORTCUTS: { label: string; tab: TabId }[] = [
   { label: 'Ringkasan', tab: 'ringkasan' },
   { label: 'Lahan', tab: 'lahan' },
+  { label: 'Peta GIS & AI', tab: 'gis' },
   { label: 'Kompos', tab: 'kompos' },
   { label: 'Catatan', tab: 'catatan' },
   { label: 'Efisiensi AI', tab: 'efisiensi' },

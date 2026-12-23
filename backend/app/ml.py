@@ -506,8 +506,10 @@ class OrganicMLEngine:
         return {
             "soil_status": soil_status,
             "soil_conf": soil_conf,
+            "soil_probs": {SOIL_LABELS[i]: round(s_probs[i] * 100.0, 1) for i in range(len(SOIL_LABELS))},
             "pest_risk": pest_risk,
             "pest_conf": pest_conf,
+            "pest_probs": {PEST_LABELS[i]: round(p_probs[i] * 100.0, 1) for i in range(len(PEST_LABELS))},
             "pest_kind": rec_kind,
             "pest_threat": threat_name,
             "predicted_yield_kg": pred_yield_kg,

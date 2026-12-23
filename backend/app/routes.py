@@ -6,7 +6,7 @@ import io
 import json
 import random
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
@@ -29,6 +29,7 @@ from .auth import authenticate_user, create_token, require_user
 from .database import fetch_blocks, fetch_piles, get_conn, log_inference, utc_now_iso
 from .ml import CPU_WATTS, ID_GRID_CO2_KG_PER_KWH, compute_energy_co2, ml_engine
 from .schemas import (
+    AiPredictRequest,
     BlockCreate,
     BlockUpdate,
     CompostReadingCreate,
@@ -927,3 +928,96 @@ def get_report(month: Optional[str] = Query(None), _user: Dict[str, str] = Depen
 @router.get("/efficiency")
 def get_efficiency(_user: Dict[str, str] = Depends(require_user)) -> Dict[str, Any]:
     return _build_efficiency_data()
+
+
+# ---------------- GIS & Live AI Prediction ----------------
+
+@router.post("/ai/predict")
+def predict_ai(body: AiPredictRequest, _user: Dict[str, str] = Depends(require_user)) -> Dict[str, Any]:
+    planted_on = (date.today() - timedelta(days=25)).isoformat()
+    reading = {
+        "soil_moisture": float(body.soil_moisture),
+        "soil_temp": float(body.soil_temp),
+        "air_temp": float(body.air_temp),
+        "air_humidity": float(body.air_humidity),
+        "ph": float(body.ph),
+        "ec": float(body.ec),
+        "n": float(body.n),
+        "p": float(body.p),
+        "k": float(body.k),
+        "leaf_wetness_h": float(body.leaf_wetness_h),
+        "rain_7d": float(body.rain_7d),
+    }
+    virtual_block: Dict[str, Any] = {
+        "code": "GIS",
+        "crop": body.crop,
+        "area_m2": float(body.area_m2),
+        "planted_on": planted_on,
+        **reading,
+    }
+    ai = ml_engine.analyze(virtual_block, reading, None)
+    log_inference("gis_ai_predict", ai["latency_ms"], ai["energy_mwh"], ai["co2_mg"], False)
+
+    enriched_virtual = {**virtual_block, **ai}
+    piles = [_enrich_pile(p) for p in fetch_piles()]
+    ready_code = next((p["code"] for p in piles if p["stage"] == "Siap pakai"), None)
+    fert = fertilizer_recs(enriched_virtual, ready_code)
+    irr = irrigation_rec(enriched_virtual)
+    pest = pest_recs(ai["pest_kind"], ai["pest_risk"], ai["pest_threat"])
+
+    # Natural Indonesian summary
+    summary_parts = [
+        f"Di {body.location_name} (hujan 7 hari {body.rain_7d:.0f} mm, suhu udara {body.air_temp:.1f} °C, kelembapan {body.air_humidity:.0f}%), "
+        f"kesehatan tanah untuk {body.crop} dinilai {ai['soil_status']} ({ai['soil_conf']:.0f}%)."
+    ]
+    if ai["pest_risk"] == "Tinggi":
+        summary_parts.append(
+            f"Risiko hama/penyakit Tinggi — waspadai {ai['pest_threat']} ({ai['pest_conf']:.0f}%)."
+        )
+    elif ai["pest_risk"] == "Sedang":
+        summary_parts.append(
+            f"Risiko hama/penyakit Sedang ({ai['pest_threat']}, {ai['pest_conf']:.0f}%), pantau daun secara berkala."
+        )
+    else:
+        summary_parts.append("Risiko hama/penyakit tergolong Rendah untuk kondisi cuaca saat ini.")
+
+    if ai["is_anomaly"]:
+        summary_parts.append(ai["anomaly_note"])
+    else:
+        summary_parts.append(
+            f"Estimasi panen sekitar {ai['predicted_yield_kg']:.0f} kg untuk luas {body.area_m2:.0f} m²."
+        )
+
+    factors: List[str] = [
+        f"Curah hujan 7 hari {body.rain_7d:.0f} mm ({'tinggi, rawan jamur' if body.rain_7d > 60 else 'cukup moderat' if body.rain_7d >= 15 else 'rendah, perlu jaga air'}).",
+        f"Kelembapan udara {body.air_humidity:.0f}% & estimasi daun basah {body.leaf_wetness_h:.0f} jam/hari.",
+        f"Kelembapan tanah {body.soil_moisture:.0f}% ({'kering' if body.soil_moisture < 45 else 'terlalu basah' if body.soil_moisture > 80 else 'rentang ideal 50–75%'}).",
+        f"pH tanah {body.ph:.1f} & Nitrogen {body.n:.0f} mg/kg ({'cukup subur' if 6.0 <= body.ph <= 7.0 and body.n >= 60 else 'perlu perbaikan organik'}).",
+    ]
+
+    return {
+        "location_name": body.location_name,
+        "crop": body.crop,
+        "area_m2": float(body.area_m2),
+        "soil_status": ai["soil_status"],
+        "soil_conf": ai["soil_conf"],
+        "soil_probs": ai["soil_probs"],
+        "pest_risk": ai["pest_risk"],
+        "pest_conf": ai["pest_conf"],
+        "pest_probs": ai["pest_probs"],
+        "pest_threat": ai["pest_threat"],
+        "predicted_yield_kg": ai["predicted_yield_kg"],
+        "is_anomaly": ai["is_anomaly"],
+        "anomaly_kind": ai["anomaly_kind"],
+        "anomaly_note": ai["anomaly_note"],
+        "latency_ms": ai["latency_ms"],
+        "energy_mwh": ai["energy_mwh"],
+        "co2_mg": ai["co2_mg"],
+        "summary_text": " ".join(summary_parts),
+        "factors": factors,
+        "recommendations": {
+            "fertilizer": fert,
+            "irrigation": [irr] if irr else [],
+            "pest": pest,
+        },
+    }

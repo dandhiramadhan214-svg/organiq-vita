@@ -295,3 +295,47 @@ export interface EfficiencyData {
   }[];
   design_decisions: string[];
 }
+
+export interface AiPredictPayload {
+  location_name: string;
+  crop: CropType;
+  area_m2: number;
+  soil_moisture: number;
+  soil_temp: number;
+  air_temp: number;
+  air_humidity: number;
+  ph: number;
+  ec: number;
+  n: number;
+  p: number;
+  k: number;
+  leaf_wetness_h: number;
+  rain_7d: number;
+}
+
+export interface AiPredictResult {
+  location_name: string;
+  crop: CropType;
+  area_m2: number;
+  soil_status: SoilStatus;
+  soil_conf: number;
+  soil_probs: Record<SoilStatus, number>;
+  pest_risk: PestRisk;
+  pest_conf: number;
+  pest_probs: Record<PestRisk, number>;
+  pest_threat: string;
+  predicted_yield_kg: number;
+  is_anomaly: boolean;
+  anomaly_kind: '' | 'sensor' | 'kondisi';
+  anomaly_note: string;
+  latency_ms: number;
+  energy_mwh: number;
+  co2_mg: number;
+  summary_text: string;
+  factors: string[];
+  recommendations: {
+    fertilizer: RecItem[];
+    irrigation: RecItem[];
+    pest: RecItem[];
+  };
+}

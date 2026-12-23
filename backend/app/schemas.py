@@ -100,3 +100,20 @@ class LogUpdate(BaseModel):
     quantity: Optional[float] = Field(None, ge=0)
     unit: Optional[str] = None
     notes: Optional[str] = None
+
+
+class AiPredictRequest(BaseModel):
+    location_name: str = Field("Titik pilihan", max_length=120)
+    crop: CropType = "Tomat"
+    area_m2: float = Field(100.0, gt=0, le=50000)
+    soil_moisture: float = Field(60.0, ge=0, le=100)
+    soil_temp: float = Field(21.0, ge=-5, le=60)
+    air_temp: float = Field(23.0, ge=0, le=50)
+    air_humidity: float = Field(78.0, ge=0, le=100)
+    ph: float = Field(6.4, ge=2.0, le=11.0)
+    ec: float = Field(1.0, ge=0.0, le=10.0)
+    n: float = Field(65.0, ge=0, le=500)
+    p: float = Field(32.0, ge=0, le=300)
+    k: float = Field(140.0, ge=0, le=600)
+    leaf_wetness_h: float = Field(5.0, ge=0, le=24)
+    rain_7d: float = Field(25.0, ge=0, le=500)

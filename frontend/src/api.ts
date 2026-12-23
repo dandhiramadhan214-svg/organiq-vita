@@ -1,5 +1,7 @@
 import type {
   ActivityLog,
+  AiPredictPayload,
+  AiPredictResult,
   AuthSession,
   AuthUser,
   Block,
@@ -170,4 +172,9 @@ export const api = {
   report: (month?: string) =>
     request<ReportData>(`/api/report${month ? `?month=${month}` : ''}`),
   efficiency: () => request<EfficiencyData>('/api/efficiency'),
+  predictAi: (payload: AiPredictPayload) =>
+    request<AiPredictResult>('/api/ai/predict', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

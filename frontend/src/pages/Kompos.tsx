@@ -112,7 +112,7 @@ export default function Kompos({ onMutate }: { onMutate?: () => void }) {
             Manajemen Kompos
           </h1>
           <p className="text-xs text-muted mt-1">
-            Pantau fase dekomposisi, suhu inti termofilik (55–65 °C), kelembapan, dan jadwal pembalikan tumpukan.
+            Pantau kematangan kompos dari limbah kebun. Suhu panas alami 55–65 °C membantu membunuh bibit penyakit secara alami.
           </p>
         </div>
         <div className="flex gap-2">
@@ -145,6 +145,25 @@ export default function Kompos({ onMutate }: { onMutate?: () => void }) {
 
       {error && <div className="text-xs text-brick bg-brick-soft border border-brick/20 rounded-lg px-3.5 py-2.5">{error}</div>}
       {notice && <div className="text-xs text-moss bg-moss-soft border border-moss/20 rounded-lg px-3.5 py-2.5">{notice}</div>}
+
+      {/* Stage guide bar */}
+      <Card className="p-3.5 bg-sand/50 border-line">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+          <span className="font-semibold text-ink">Tahap Kompos:</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-ochre" />
+            <strong className="text-ink">1. Mesofilik:</strong> tahap awal
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-soil" />
+            <strong className="text-ink">2. Termofilik (55–65 °C):</strong> panas aktif, perlu dibalik
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-moss" />
+            <strong className="text-ink">3. Siap pakai:</strong> sudah dingin & matang
+          </span>
+        </div>
+      </Card>
 
       {/* Visual Compost Bay Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -222,7 +241,7 @@ export default function Kompos({ onMutate }: { onMutate?: () => void }) {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] text-muted">Rasio C:N</div>
+                  <div className="text-[10px] text-muted">Rasio C:N (kering:hijau)</div>
                   <div className={`font-mono tabular-nums font-medium mt-0.5 ${p.cn_ratio > 30 ? 'text-ochre' : 'text-ink'}`}>
                     {fmtNum(p.cn_ratio, 0)}
                   </div>

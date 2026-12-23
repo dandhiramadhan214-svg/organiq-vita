@@ -41,12 +41,11 @@ export default function Login({ onSuccess }: { onSuccess: (session: AuthSession)
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const doLogin = async (loginEmail: string, loginPassword: string) => {
     setLoading(true);
     setError(null);
     try {
-      const session = await api.login(email, password);
+      const session = await api.login(loginEmail, loginPassword);
       setStoredSession(session);
       onSuccess(session);
     } catch (err) {
@@ -54,6 +53,11 @@ export default function Login({ onSuccess }: { onSuccess: (session: AuthSession)
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await doLogin(email, password);
   };
 
   return (
@@ -89,15 +93,15 @@ export default function Login({ onSuccess }: { onSuccess: (session: AuthSession)
           <ul className="relative space-y-2.5 text-xs text-linen/90">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#A7C99E] shrink-0 mt-0.5" />
-              <span>4 model lokal: kesehatan tanah, risiko OPT, perkiraan panen, dan deteksi anomali sensor.</span>
+              <span>4 analisis otomatis: kesehatan tanah, risiko hama & penyakit, perkiraan panen, dan deteksi sensor bermasalah.</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#A7C99E] shrink-0 mt-0.5" />
-              <span>Jejak audit input kebun otomatis mengacu pada standar SNI 6729:2016.</span>
+              <span>Cek otomatis apakah pupuk & bahan aman untuk kebun organik (SNI 6729:2016).</span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-[#A7C99E] shrink-0 mt-0.5" />
-              <span>Tidak wajib membeli alat IoT — mendukung input manual, impor CSV, dan simulasi.</span>
+              <span>Tidak wajib beli alat sensor — bisa langsung dicoba lewat klik, input manual, atau impor CSV.</span>
             </li>
           </ul>
 
@@ -150,26 +154,35 @@ export default function Login({ onSuccess }: { onSuccess: (session: AuthSession)
             </form>
           </div>
 
-          {/* Demo account quick-fill */}
+          {/* Demo account quick-login */}
           <div className="rounded-lg border border-line bg-linen/70 p-4 space-y-2.5">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-              Akun Demo UAS (klik untuk isi otomatis)
+            <div>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                Masuk cepat dengan akun demo (1 klik)
+              </div>
+              <p className="text-[11px] text-muted mt-0.5">
+                Klik salah satu peran di bawah untuk langsung masuk tanpa mengetik.
+              </p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {DEMO_ACCOUNTS.map((acc) => (
                 <button
                   key={acc.email}
                   type="button"
+                  disabled={loading}
                   onClick={() => {
                     setEmail(acc.email);
                     setPassword(acc.password);
-                    setError(null);
+                    void doLogin(acc.email, acc.password);
                   }}
-                  className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 transition"
+                  className="text-left rounded-lg border border-line bg-surface hover:border-pine/60 hover:bg-moss-soft/30 px-3 py-2.5 transition disabled:opacity-50"
                 >
-                  <div className="text-xs font-semibold text-ink">{acc.label}</div>
-                  <div className="font-mono text-[11px] text-muted truncate">{acc.email}</div>
-                  <div className="font-mono text-[10px] text-moss">sandi: {acc.password}</div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-ink">{acc.label}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-pine shrink-0" />
+                  </div>
+                  <div className="text-[11px] text-muted truncate mt-0.5">{acc.name}</div>
+                  <div className="font-mono text-[10px] text-moss truncate mt-0.5">{acc.email}</div>
                 </button>
               ))}
             </div>

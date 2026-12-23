@@ -4,6 +4,7 @@ import {
   Cpu,
   FileText,
   Flame,
+  HelpCircle,
   LayoutGrid,
   LogOut,
   MapPin,
@@ -13,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, clearStoredSession, getStoredSession, setUnauthorizedHandler } from './api';
+import { GuideModal } from './components/GuideModal';
 import Login from './pages/Login';
 import type { AuthSession, AuthUser } from './types';
 
@@ -21,14 +23,15 @@ type TabId = 'ringkasan' | 'lahan' | 'kompos' | 'catatan' | 'laporan' | 'efisien
 const TABS: {
   id: TabId;
   label: string;
+  subtitle: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: 'ringkasan', label: 'Ringkasan', icon: LayoutGrid },
-  { id: 'lahan', label: 'Lahan', icon: Sprout },
-  { id: 'kompos', label: 'Kompos', icon: Flame },
-  { id: 'catatan', label: 'Catatan Budidaya', icon: ClipboardCheck },
-  { id: 'laporan', label: 'Laporan', icon: FileText },
-  { id: 'efisiensi', label: 'Efisiensi', icon: Cpu },
+  { id: 'ringkasan', label: 'Ringkasan', subtitle: 'Kondisi kebun hari ini', icon: LayoutGrid },
+  { id: 'lahan', label: 'Lahan & Tanaman', subtitle: 'Detail 8 bedeng & sensor', icon: Sprout },
+  { id: 'kompos', label: 'Kompos', subtitle: 'Pupuk organik buatan sendiri', icon: Flame },
+  { id: 'catatan', label: 'Catatan Kebun', subtitle: 'Cek bahan organik SNI', icon: ClipboardCheck },
+  { id: 'laporan', label: 'Laporan', subtitle: 'Dampak alam & cetak PDF', icon: FileText },
+  { id: 'efisiensi', label: 'Hemat Energi', subtitle: 'Bukti AI ringan tanpa GPU', icon: Cpu },
 ];
 
 const Ringkasan = lazy(() => import('./pages/Ringkasan'));
@@ -64,6 +67,8 @@ export default function App() {
   const [checkingAuth, setCheckingAuth] = useState(true);
   const [tab, setTab] = useState<TabId>(readHashTab);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [focusBlockId, setFocusBlockId] = useState<number | null>(null);
   const [badges, setBadges] = useState<{
     tasks: number;
     critical: number;
@@ -180,32 +185,37 @@ export default function App() {
         <div className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted/80">
           Ruang Kerja
         </div>
-        {TABS.map(({ id, label, icon: Icon }) => {
+        {TABS.map(({ id, label, subtitle, icon: Icon }) => {
           const active = tab === id;
           return (
             <button
               key={id}
               onClick={() => navigate(id)}
-              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition ${
+              className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-left transition ${
                 active
                   ? 'bg-surface text-ink font-medium border border-line shadow-card'
                   : 'text-muted hover:text-ink hover:bg-surface/50 border border-transparent'
               }`}
             >
-              <span className="flex items-center gap-2.5">
-                <Icon className={`w-4 h-4 shrink-0 ${active ? 'text-pine' : 'text-muted'}`} />
-                <span>{label}</span>
+              <span className="flex items-start gap-2.5 min-w-0">
+                <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${active ? 'text-pine' : 'text-muted'}`} />
+                <span className="min-w-0">
+                  <span className="block text-sm leading-tight truncate">{label}</span>
+                  <span className="block text-[10.5px] font-normal text-muted leading-tight truncate mt-0.5">
+                    {subtitle}
+                  </span>
+                </span>
               </span>
               {id === 'ringkasan' && badges.tasks > 0 && (
-                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-pine/10 text-pine font-medium">
+                <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-pine/10 text-pine font-medium shrink-0">
                   {badges.tasks}
                 </span>
               )}
               {id === 'lahan' && badges.critical > 0 && (
-                <span className="w-2 h-2 rounded-full bg-brick" title={`${badges.critical} blok butuh perhatian`} />
+                <span className="w-2 h-2 rounded-full bg-brick shrink-0" title={`${badges.critical} blok butuh perhatian`} />
               )}
               {id === 'kompos' && badges.readyCompost && (
-                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-moss-soft text-moss font-medium">
+                <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-moss-soft text-moss font-medium shrink-0">
                   {badges.readyCompost}
                 </span>
               )}
@@ -216,6 +226,17 @@ export default function App() {
 
       {/* Farm & User Footer */}
       <div className="p-3.5 border-t border-line/80 space-y-2.5">
+        <button
+          onClick={() => {
+            setGuideOpen(true);
+            setMobileOpen(false);
+          }}
+          className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-pine/25 bg-surface hover:bg-moss-soft/40 text-xs font-medium text-pine transition shadow-card"
+        >
+          <HelpCircle className="w-4 h-4 shrink-0" />
+          <span>Panduan & Kamus</span>
+        </button>
+
         <div className="bg-surface/80 border border-line rounded-lg p-3 space-y-1.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
             <MapPin className="w-3.5 h-3.5 text-moss shrink-0" />
@@ -278,19 +299,45 @@ export default function App() {
             <OrganiQMark className="w-6 h-6" />
             <span className="font-serif text-base font-semibold text-ink">OrganiQ Vita</span>
           </div>
-          <button
-            onClick={handleLogout}
-            className="p-1.5 rounded-lg border border-line bg-surface text-muted hover:text-brick"
-            aria-label="Keluar"
-          >
-            <LogOut className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setGuideOpen(true)}
+              className="p-1.5 rounded-lg border border-line bg-surface text-pine hover:bg-moss-soft/40"
+              aria-label="Panduan dan kamus istilah"
+              title="Panduan & Kamus"
+            >
+              <HelpCircle className="w-4 h-4" />
+            </button>
+            <button
+              onClick={handleLogout}
+              className="p-1.5 rounded-lg border border-line bg-surface text-muted hover:text-brick"
+              aria-label="Keluar"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
+          </div>
         </header>
 
         <main className="flex-1 max-w-[1240px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
           <Suspense fallback={<div className="py-12 text-xs text-muted">Memuat halaman…</div>}>
-            {tab === 'ringkasan' && <Ringkasan onMutate={refreshBadges} />}
-            {tab === 'lahan' && <Lahan onMutate={refreshBadges} />}
+            {tab === 'ringkasan' && (
+              <Ringkasan
+                onMutate={refreshBadges}
+                onNavigate={navigate}
+                onOpenBlock={(blockId) => {
+                  setFocusBlockId(blockId);
+                  navigate('lahan');
+                }}
+                onOpenGuide={() => setGuideOpen(true)}
+              />
+            )}
+            {tab === 'lahan' && (
+              <Lahan
+                onMutate={refreshBadges}
+                initialBlockId={focusBlockId}
+                onClearInitialBlock={() => setFocusBlockId(null)}
+              />
+            )}
             {tab === 'kompos' && <Kompos onMutate={refreshBadges} />}
             {tab === 'catatan' && <Catatan />}
             {tab === 'laporan' && <Laporan />}
@@ -298,6 +345,8 @@ export default function App() {
           </Suspense>
         </main>
       </div>
+
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} onNavigate={navigate} />
     </div>
   );
 }

@@ -480,20 +480,20 @@ export function FarmMap({
       {/* Interactive legend */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-muted px-1">
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-moss-soft border border-moss" /> Baik
+          <span className="w-2.5 h-2.5 rounded-sm bg-moss-soft border border-moss" /> Sehat
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-ochre-soft border border-ochre" /> Perlu perhatian
+          <span className="w-2.5 h-2.5 rounded-sm bg-ochre-soft border border-ochre" /> Perlu dicek
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-sm bg-brick-soft border border-brick" /> Kritis / OPT tinggi
+          <span className="w-2.5 h-2.5 rounded-sm bg-brick-soft border border-brick" /> Butuh tindakan segera
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="w-3.5 h-2.5 rounded-sm border border-brick/40 bg-[repeating-linear-gradient(45deg,transparent,transparent_2px,rgba(188,63,43,0.28)_2px,rgba(188,63,43,0.28)_4px)]" />
-          Arsir: risiko OPT tinggi
+          Arsir merah: rawan hama/penyakit
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-brick" /> Penanda merah: anomali sensor
+          <span className="w-2.5 h-2.5 rounded-full bg-brick" /> Tanda (!): sensor perlu dicek
         </span>
       </div>
 

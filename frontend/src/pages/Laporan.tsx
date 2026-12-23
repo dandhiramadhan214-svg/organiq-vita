@@ -46,7 +46,7 @@ export default function Laporan() {
             Laporan Bulanan
           </h1>
           <p className="text-xs text-muted mt-1">
-            Ringkasan siap cetak PDF atau ekspor jejak audit CSV untuk Lembaga Sertifikasi Organik (LSO).
+            Ringkasan siap cetak PDF atau ekspor jejak audit CSV untuk pemeriksaan Lembaga Sertifikasi Organik.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -184,7 +184,7 @@ export default function Laporan() {
                   <th className="py-2.5 px-3 font-medium">Blok</th>
                   <th className="py-2.5 px-3 font-medium">Tanaman</th>
                   <th className="py-2.5 px-3 font-medium">Status tanah</th>
-                  <th className="py-2.5 px-3 font-medium">Risiko OPT</th>
+                  <th className="py-2.5 px-3 font-medium">Hama & Penyakit</th>
                   <th className="py-2.5 px-3 font-medium text-right">Perkiraan panen</th>
                 </tr>
               </thead>

@@ -37,19 +37,32 @@ export default function Efisiensi() {
     <div className="space-y-7">
       <div>
         <h1 className="font-serif text-2xl sm:text-[28px] font-medium text-ink tracking-tight leading-tight">
-          Efisiensi Komputasi
+          Hemat Energi & Efisiensi AI
         </h1>
         <p className="text-xs text-muted mt-1">
-          Pengukuran nyata ukuran model, biaya inferensi CPU, kompresi GZip, dan keputusan arsitektur hemat energi.
+          Pengukuran nyata ukuran model AI, kecepatan proses tanpa GPU, hemat kuota GZip, dan keputusan desain ramah lingkungan.
         </p>
       </div>
+
+      {/* Plain-language summary callout */}
+      <Card className="p-5 bg-sand/55 border-pine/20 space-y-1.5">
+        <div className="text-xs font-semibold uppercase tracking-wider text-pine">
+          Penjelasan Singkat untuk Awam
+        </div>
+        <p className="text-sm text-ink leading-relaxed">
+          AI di OrganiQ Vita sengaja dirancang sangat ringan — ukuran 4 modelnya hanya{' '}
+          <strong className="font-mono">{fmtNum(data.total_model_size_kb, 1)} KB</strong> (lebih kecil dari 1 foto kamera HP)
+          dan bisa berjalan cepat di laptop/server biasa tanpa kartu grafis GPU mahal. Hasilnya: lebih hemat listrik,
+          lebih hemat kuota internet, dan lebih ramah lingkungan.
+        </p>
+      </Card>
 
       {/* Top 3 visual scorecards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-xs font-medium text-muted">Total ukuran 4 model</div>
+              <div className="text-xs font-medium text-muted">Total ukuran 4 model AI</div>
               <div className="font-serif text-3xl font-medium text-ink mt-1 tabular-nums">
                 {fmtNum(data.total_model_size_kb, 1)}{' '}
                 <span className="font-mono text-sm font-normal text-muted">KB</span>
@@ -72,7 +85,7 @@ export default function Efisiensi() {
         <Card className="p-5 flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-xs font-medium text-muted">Penghematan transfer GZip</div>
+              <div className="text-xs font-medium text-muted">Hemat kuota data (GZip)</div>
               <div className="font-serif text-3xl font-medium text-moss mt-1 tabular-nums">
                 −{fmtNum(data.transfer.reduction_pct, 1)}%
               </div>
@@ -104,7 +117,7 @@ export default function Efisiensi() {
         <Card className="p-5 flex flex-col justify-between gap-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-xs font-medium text-muted">Rata-rata inferensi CPU</div>
+              <div className="text-xs font-medium text-muted">Kecepatan analisis AI</div>
               <div className="font-serif text-3xl font-medium text-ink mt-1 tabular-nums">
                 {fmtNum(data.inference.avg_latency_ms, 2)}{' '}
                 <span className="font-mono text-sm font-normal text-muted">ms</span>

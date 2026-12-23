@@ -48,7 +48,69 @@ const EMPTY_BLOCK: BlockPayload = {
   conversion_started_on: null,
 };
 
-export default function Lahan({ onMutate }: { onMutate?: () => void }) {
+const SCENARIO_PRESETS: { label: string; hint: string; data: ReadingPayload }[] = [
+  {
+    label: 'Kondisi Subur (Ideal)',
+    hint: 'Lembap & nutrisi seimbang',
+    data: {
+      soil_moisture: 62,
+      soil_temp: 20,
+      air_temp: 22,
+      air_humidity: 72,
+      ph: 6.5,
+      ec: 1.1,
+      n: 85,
+      p: 45,
+      k: 165,
+      leaf_wetness_h: 3,
+      rain_7d: 25,
+    },
+  },
+  {
+    label: 'Tanah Kering (Perlu Siram)',
+    hint: 'Kelembapan rendah 32%',
+    data: {
+      soil_moisture: 32,
+      soil_temp: 24,
+      air_temp: 26,
+      air_humidity: 60,
+      ph: 6.4,
+      ec: 0.9,
+      n: 65,
+      p: 32,
+      k: 140,
+      leaf_wetness_h: 2,
+      rain_7d: 5,
+    },
+  },
+  {
+    label: 'Rawan Hama & Penyakit',
+    hint: 'Sangat lembap & daun basah lama',
+    data: {
+      soil_moisture: 78,
+      soil_temp: 22,
+      air_temp: 24,
+      air_humidity: 92,
+      ph: 6.2,
+      ec: 1.0,
+      n: 70,
+      p: 35,
+      k: 145,
+      leaf_wetness_h: 13,
+      rain_7d: 95,
+    },
+  },
+];
+
+export default function Lahan({
+  onMutate,
+  initialBlockId,
+  onClearInitialBlock,
+}: {
+  onMutate?: () => void;
+  initialBlockId?: number | null;
+  onClearInitialBlock?: () => void;
+}) {
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -97,6 +159,13 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
   useEffect(() => {
     loadBlocks();
   }, [loadBlocks]);
+
+  useEffect(() => {
+    if (initialBlockId && blocks.some((b) => b.id === initialBlockId)) {
+      setSelectedId(initialBlockId);
+      onClearInitialBlock?.();
+    }
+  }, [initialBlockId, blocks, onClearInitialBlock]);
 
   const selected = blocks.find((b) => b.id === selectedId) ?? null;
 
@@ -251,10 +320,10 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <h1 className="font-serif text-2xl sm:text-[28px] font-medium text-ink tracking-tight leading-tight">
-            Blok Lahan
+            Lahan & Tanaman
           </h1>
           <p className="text-xs text-muted mt-1">
-            Klik kartu atau baris blok untuk melihat nutrisi vs rentang ideal, riwayat sensor, dan rekomendasi organik.
+            Klik kartu atau baris tanaman untuk melihat kesehatan tanah, saran perawatan organik, dan mencoba simulasi data sensor.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -396,7 +465,7 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
                 <div className="pt-2.5 border-t border-line flex items-center justify-between gap-2 text-xs">
                   <StatusDot tone={soilTone(b.soil_status)} label={b.soil_status} />
                   <span className="font-mono tabular-nums text-muted">
-                    OPT: <strong className={b.pest_risk === 'Tinggi' ? 'text-brick' : b.pest_risk === 'Sedang' ? 'text-ochre' : 'text-moss'}>{b.pest_risk}</strong>
+                    Hama: <strong className={b.pest_risk === 'Tinggi' ? 'text-brick' : b.pest_risk === 'Sedang' ? 'text-ochre' : 'text-moss'}>{b.pest_risk}</strong>
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-muted -mt-1.5">
@@ -426,7 +495,7 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
                 <th className="py-3 px-3 font-medium text-right">pH</th>
                 <th className="py-3 px-3 font-medium text-right">N-P-K</th>
                 <th className="py-3 px-3 font-medium">Status tanah</th>
-                <th className="py-3 px-3 font-medium">Risiko OPT</th>
+                <th className="py-3 px-3 font-medium">Hama/Penyakit</th>
                 <th className="py-3 px-4 font-medium text-right">Perkiraan panen</th>
               </tr>
             </thead>
@@ -525,7 +594,7 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
                   <StatusDot tone={soilTone(selected.soil_status)} label={`${selected.soil_status} (${fmtNum(selected.soil_conf, 0)}%)`} />
                 </div>
                 <div className="flex justify-between items-center pt-2 border-t border-line">
-                  <span className="text-muted">Risiko OPT</span>
+                  <span className="text-muted">Risiko Hama/Penyakit</span>
                   <StatusDot tone={pestTone(selected.pest_risk)} label={`${selected.pest_risk} (${fmtNum(selected.pest_conf, 0)}%)`} />
                 </div>
                 <div className="text-xs text-muted">Ancaman utama: <span className="text-ink">{selected.pest_threat}</span></div>
@@ -553,11 +622,11 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
                 />
               </div>
               <div className="space-y-3">
-                <RangeBar label="pH tanah" value={selected.ph} max={9} idealMin={6.0} idealMax={7.0} digits={1} />
-                <RangeBar label="EC" value={selected.ec} max={3} idealMin={0.4} idealMax={1.8} unit="dS/m" digits={2} />
-                <RangeBar label="Nitrogen (N)" value={selected.n} max={140} idealMin={60} unit="mg/kg" />
-                <RangeBar label="Fosfor (P)" value={selected.p} max={80} idealMin={30} unit="mg/kg" />
-                <RangeBar label="Kalium (K)" value={selected.k} max={240} idealMin={120} unit="mg/kg" />
+                <RangeBar label="pH tanah (asam/basa)" value={selected.ph} max={9} idealMin={6.0} idealMax={7.0} digits={1} />
+                <RangeBar label="EC (kadar mineral)" value={selected.ec} max={3} idealMin={0.4} idealMax={1.8} unit="dS/m" digits={2} />
+                <RangeBar label="Nitrogen (N · daun)" value={selected.n} max={140} idealMin={60} unit="mg/kg" />
+                <RangeBar label="Fosfor (P · akar)" value={selected.p} max={80} idealMin={30} unit="mg/kg" />
+                <RangeBar label="Kalium (K · buah)" value={selected.k} max={240} idealMin={120} unit="mg/kg" />
               </div>
             </Section>
 
@@ -597,7 +666,7 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
 
                 <div className="rounded-lg border border-line p-3 space-y-2">
                   <div className="font-semibold text-ink flex items-center gap-1.5">
-                    <Bug className="w-3.5 h-3.5 text-brick" /> Pengendalian OPT hayati
+                    <Bug className="w-3.5 h-3.5 text-brick" /> Pengendalian Hama & Penyakit (Alami)
                   </div>
                   {selected.recommendations.pest.length === 0 ? (
                     <p className="text-muted">Risiko rendah; lanjutkan pemantauan rutin.</p>
@@ -695,6 +764,27 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
         title={selected ? `Input pembacaan sensor — ${selected.code}` : 'Input pembacaan'}
       >
         <form onSubmit={saveReading} className="space-y-4">
+          <div className="rounded-lg border border-line bg-linen/70 p-3 space-y-2">
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+              Pilih contoh kondisi (1 klik)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {SCENARIO_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setReadingForm({ ...preset.data })}
+                  className="text-left rounded-lg border border-line bg-surface hover:border-pine/55 hover:bg-moss-soft/30 px-2.5 py-2 transition"
+                >
+                  <div className="text-xs font-semibold text-ink leading-snug">{preset.label}</div>
+                  <div className="text-[10.5px] text-muted mt-0.5 leading-snug">{preset.hint}</div>
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted">
+              Pilih contoh di atas atau ubah angkanya sendiri, lalu klik Simpan untuk melihat hasil analisis AI.
+            </p>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             <Field label="Kelembapan (%)">
               <Input type="number" step="0.1" required value={readingForm.soil_moisture} onChange={(e) => setReadingForm({ ...readingForm, soil_moisture: Number(e.target.value) })} />
@@ -733,7 +823,7 @@ export default function Lahan({ onMutate }: { onMutate?: () => void }) {
           <p className="text-xs text-muted">Menyimpan pembacaan baru akan menjalankan ulang 4 model lokal secara otomatis.</p>
           <div className="flex justify-end gap-2 pt-3 border-t border-line">
             <Button type="button" onClick={() => setReadingModalOpen(false)}>Batal</Button>
-            <Button type="submit" variant="primary">Simpan & analisis</Button>
+            <Button type="submit" variant="primary">Simpan & lihat hasil AI</Button>
           </div>
         </form>
       </Modal>

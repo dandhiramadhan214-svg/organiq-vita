@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowRight,
   Bug,
+  Compass,
   Droplets,
   Flame,
   Radio,
@@ -10,6 +12,7 @@ import {
   Sprout,
   Thermometer,
   Wind,
+  X,
 } from 'lucide-react';
 import { api } from '../api';
 import { FarmMap } from '../components/FarmMap';
@@ -18,8 +21,11 @@ import { Badge, Button, Card, CropIcon, StatusDot, pestTone, soilTone } from '..
 import { fmtDateTime, fmtNum, fmtShortDate } from '../format';
 import type { Block, OverviewData, SensorReading, TaskItem } from '../types';
 
+type TabId = 'ringkasan' | 'lahan' | 'kompos' | 'catatan' | 'laporan' | 'efisiensi';
 type TaskFilter = 'Semua' | 'Tinggi' | 'Kompos';
 type ChartMetric = 'soil_moisture' | 'ph' | 'soil_temp';
+
+const QUICKSTART_KEY = 'organiq_vita_hide_quickstart_v1';
 
 const TASK_ICON: Record<TaskItem['kind'], React.ComponentType<{ className?: string }>> = {
   sensor: Radio,
@@ -29,7 +35,17 @@ const TASK_ICON: Record<TaskItem['kind'], React.ComponentType<{ className?: stri
   compost: Flame,
 };
 
-export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
+export default function Ringkasan({
+  onMutate,
+  onNavigate,
+  onOpenBlock,
+  onOpenGuide,
+}: {
+  onMutate?: () => void;
+  onNavigate?: (tab: TabId) => void;
+  onOpenBlock?: (blockId: number) => void;
+  onOpenGuide?: () => void;
+}) {
   const [data, setData] = useState<OverviewData | null>(null);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [readings, setReadings] = useState<SensorReading[]>([]);
@@ -39,6 +55,22 @@ export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
   const [simulating, setSimulating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [hideQuickstart, setHideQuickstart] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem(QUICKSTART_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissQuickstart = () => {
+    setHideQuickstart(true);
+    try {
+      window.localStorage.setItem(QUICKSTART_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const loadOverview = useCallback(async () => {
     setError(null);
@@ -201,14 +233,80 @@ export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
           <p className="text-xs text-muted mt-1">
             Pemantauan harian {farm.name} · Pembacaan terakhir{' '}
             <span className="font-mono tabular-nums text-ink">{fmtDateTime(summary.last_reading_at)}</span>
-            {data.cache_status === 'HIT' && <span className="ml-2 text-moss font-medium">· Cache HIT</span>}
+            {data.cache_status === 'HIT' && (
+              <span className="ml-2 text-moss font-medium">· Data tersimpan (hemat server)</span>
+            )}
           </p>
         </div>
         <Button variant="primary" onClick={handleSimulate} disabled={simulating}>
           <RefreshCw className={`w-3.5 h-3.5 ${simulating ? 'animate-spin' : ''}`} />
-          {simulating ? 'Mengambil data…' : 'Ambil data sensor'}
+          {simulating ? 'Memperbarui data…' : 'Perbarui data sensor'}
         </Button>
       </div>
+
+      {!hideQuickstart && (
+        <Card className="p-4 bg-sand/55 border-pine/20 space-y-3">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Compass className="w-4 h-4 text-pine shrink-0" />
+              <div>
+                <h2 className="text-sm font-semibold text-ink">Mulai dari sini — Panduan Singkat</h2>
+                <p className="text-xs text-muted">
+                  Baru pertama kali mencoba? Ikuti 4 langkah singkat di bawah ini.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {onOpenGuide && (
+                <button
+                  onClick={onOpenGuide}
+                  className="text-xs font-medium text-pine hover:underline whitespace-nowrap"
+                >
+                  Buka kamus istilah
+                </button>
+              )}
+              <button
+                onClick={dismissQuickstart}
+                className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink px-1.5 py-1 rounded-md hover:bg-surface/60 transition"
+                aria-label="Sembunyikan panduan singkat"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Sembunyikan</span>
+              </button>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+            <button
+              onClick={() => document.getElementById('denah-kebun')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
+              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
+            >
+              <span>1. Klik kotak di denah</span>
+              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
+            </button>
+            <button
+              onClick={() => onNavigate?.('lahan')}
+              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
+            >
+              <span>2. Coba ubah data tanah</span>
+              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
+            </button>
+            <button
+              onClick={() => onNavigate?.('catatan')}
+              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
+            >
+              <span>3. Tes cek pupuk organik</span>
+              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
+            </button>
+            <button
+              onClick={() => onNavigate?.('efisiensi')}
+              className="text-left rounded-lg border border-line bg-surface hover:border-pine/50 px-3 py-2 text-xs font-medium text-ink transition flex items-center justify-between gap-2"
+            >
+              <span>4. Lihat AI hemat energi</span>
+              <ArrowRight className="w-3.5 h-3.5 text-muted shrink-0" />
+            </button>
+          </div>
+        </Card>
+      )}
 
       {notice && (
         <div className="text-xs text-moss bg-moss-soft border border-moss/25 rounded-lg px-3.5 py-2.5">
@@ -315,7 +413,7 @@ export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
 
           <Card className="p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-muted">Risiko OPT tertinggi</span>
+              <span className="text-xs font-medium text-muted">Risiko hama & penyakit</span>
               <span className="w-8 h-8 rounded-lg bg-brick-soft flex items-center justify-center">
                 <Bug className="w-4 h-4 text-brick" />
               </span>
@@ -387,13 +485,13 @@ export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
       </div>
 
       {/* MIDDLE ROW: Map (8) + Task List (4) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+      <div id="denah-kebun" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch scroll-mt-6">
         <Card className="lg:col-span-8 p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="font-serif text-lg font-medium text-ink">Denah Kebun Organik</h2>
               <p className="text-xs text-muted">
-                Klik bedeng A1–B4 untuk memeriksa telemetri sensor, nutrisi, dan prediksi model.
+                Klik salah satu kotak tanaman (A1–B4) untuk melihat kondisi tanah, nutrisi, dan saran perawatannya.
               </p>
             </div>
             {selectedBlock && (
@@ -494,7 +592,7 @@ export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
               </div>
               <div className="flex flex-col items-end gap-1">
                 <StatusDot tone={soilTone(selectedBlock.soil_status)} label={`Tanah: ${selectedBlock.soil_status}`} />
-                <StatusDot tone={pestTone(selectedBlock.pest_risk)} label={`OPT: ${selectedBlock.pest_risk}`} />
+                <StatusDot tone={pestTone(selectedBlock.pest_risk)} label={`Hama/penyakit: ${selectedBlock.pest_risk}`} />
               </div>
             </div>
 
@@ -524,20 +622,32 @@ export default function Ringkasan({ onMutate }: { onMutate?: () => void }) {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-line space-y-1 text-xs text-muted">
-              <div className="flex flex-wrap justify-between gap-2">
-                <span>
-                  Perkiraan panen:{' '}
-                  <strong className="font-mono text-ink">
-                    {fmtNum(selectedBlock.predicted_yield_kg, 0)} kg
-                  </strong>{' '}
-                  ({selectedBlock.harvest_in_days} hr lagi)
-                </span>
-                <span className="font-mono">
-                  RF · {fmtNum(selectedBlock.soil_conf, 0)}% / {fmtNum(selectedBlock.pest_conf, 0)}%
-                </span>
+            <div className="pt-3 border-t border-line space-y-2.5 text-xs text-muted">
+              <div className="space-y-1">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <span>
+                    Perkiraan panen:{' '}
+                    <strong className="font-mono text-ink">
+                      {fmtNum(selectedBlock.predicted_yield_kg, 0)} kg
+                    </strong>{' '}
+                    ({selectedBlock.harvest_in_days} hr lagi)
+                  </span>
+                  <span className="font-mono">
+                    Keyakinan AI: Tanah {fmtNum(selectedBlock.soil_conf, 0)}% · Hama {fmtNum(selectedBlock.pest_conf, 0)}%
+                  </span>
+                </div>
+                <p>Hasil model perlu diverifikasi di lapangan.</p>
               </div>
-              <p>Hasil model perlu diverifikasi di lapangan.</p>
+              {onOpenBlock && (
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => onOpenBlock(selectedBlock.id)}
+                  className="w-full"
+                >
+                  Lihat saran perawatan & ubah data →
+                </Button>
+              )}
             </div>
           </Card>
 
